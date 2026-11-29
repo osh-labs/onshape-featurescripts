@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- section through a shelled cup, open at the top:
+       light band = the wall Thicken will add later, dark line = the zero-thickness surface -->
+  <path d="M3,3 V21 H21 V3 H17 V17 H7 V3 Z" fill="#4d4d4d" fill-opacity="0.28"/>
+  <polyline points="5,3 5,19 19,19 19,3" fill="none" stroke="#4d4d4d" stroke-width="1.5" stroke-linejoin="miter"/>
+</svg>
