@@ -1,43 +1,57 @@
-# Surface Shell
+# Surface Shell FS
 
-Shell-like feature that produces a zero-thickness surface (sheet body) instead of a thin-walled solid. Thicken it
-later with the standard Thicken feature.
+Shell-like Onshape custom feature that produces zero-thickness surfaces (sheet bodies) instead of a thin-walled
+solid. Thicken a surface later with the standard Thicken feature.
+
+| File | Purpose |
+|---|---|
+| `SurfaceShell.fs` | Feature Studio source (FeatureScript 3112) |
+| `surfaceShell-icon.svg` | Toolbar icon (24 x 24) |
+| `SurfaceShell_User_Guide.pdf` | User guide |
+| `tools/build_user_guide.py` | Rebuilds the guide (ReportLab): `python3 surface-shell/tools/build_user_guide.py` |
 
 ## Inputs
 
 | Parameter | Purpose |
 |---|---|
 | Faces to remove and parts to shell | Faces to leave open (as in Shell), or whole parts for a closed surface. |
-| Surface location | Which face of the future wall the surface represents: Original faces, Mid-wall, or Opposite wall face. |
-| Wall outward | Off: the wall is inside the part (Shell default). On: the wall is outside (Shell outward). |
-| Wall thickness | Planned wall thickness. Shown when the location is not Original faces, or a variable is created. |
-| Create thickness variable / Variable name | Stores the wall thickness as a Part Studio variable (default `#wallThickness`) for use in Thicken. |
-| Keep original part | Keeps the solid. When an offset is applied, the kept part is an identical copy (new part identity). |
+| Surface | Original faces (one surface on the kept faces), or With wall thickness. |
+| Symmetric | Thickness mode. Wall centred on the part's faces (t/2 each side); hides the direction button. |
+| Wall thickness | Thickness mode. Wall thickness t. |
+| Direction button | Thickness mode, not symmetric. Default: wall inside the part. Flipped: wall outside. |
+| Surfaces to create | Thickness mode. Inner and outer (default), Inner only, Outer only. |
+| Create thickness variable / Variable name | Thickness mode. Stores t as a Part Studio variable (default `#wallThickness`). |
+| Keep original part | Keeps the solid. When an offset is needed, the kept part is an identical copy (new part identity). |
+
+## Surface positions (offset of the kept faces along the outward normal)
+
+| Wall placement | Outer surface | Inner surface |
+|---|---|---|
+| Inside (default) | 0 | -t |
+| Outside | +t | 0 |
+| Symmetric | +t/2 | -t/2 |
 
 ## Method
 
-1. Kept faces (all faces of the part minus the removed faces) are offset with `opOffsetFace` by 0, t/2, or t,
-   inward or outward. Removed faces do not move, so the surface edge at each opening stays on the opening face,
-   matching the inner wall of a Shell.
-2. Kept faces are extracted as a surface with `opExtractSurface`.
-3. The source solid is deleted unless Keep original part is on.
+1. Kept faces = all faces of the part minus the removed faces.
+2. For each requested surface, outer first: offset the kept faces with `opOffsetFace` to the surface position (the
+   inner surface is reached by a second offset from the outer position), then extract them with
+   `opExtractSurface`. Removed faces never move, so surface edges at openings stay on the opening faces.
+3. Delete the source solid, unless Keep original part is on.
 
-## Thickening afterwards
+## Icon
 
-Extracted surface normals are expected to follow the solid's outward face normals (not yet verified in Onshape).
-
-| Location | Wall inward (default) | Wall outward |
-|---|---|---|
-| Original faces | Thicken t, flipped (toward the inside) | Thicken t, along the normal |
-| Mid-wall | Thicken t/2 both directions | Thicken t/2 both directions |
-| Opposite wall face | Thicken t, along the normal | Thicken t, flipped |
+Upload `surfaceShell-icon.svg` to the Onshape document as a blob element, then in `SurfaceShell.fs` replace the
+commented `icon::import(...)` line with the import Onshape generates and uncomment the `"Icon"` annotation entry.
 
 ## Limits
 
-- Same as Shell: an inward wall thicker than the smallest concave fillet radius (or an outward wall versus a convex
-  fillet), or thicker than a thin region of the part, fails the offset.
-- With Original faces and no variable, no thickness is needed, so the field is hidden.
+- Same as Shell: an inner surface deeper than a convex fillet radius, an outer surface beyond a concave fillet
+  radius, or any offset wider than a thin region fails.
+- Cumulative offsets: if the outward offset removes a small face, the inner surface (made from that state) lacks
+  it too. Use Inner only in that case.
 
 ## Status
 
-Written offline against FeatureScript 3112. Not yet compiled or regenerated in Onshape.
+The first version (Original faces / Mid-wall / Opposite wall face) was tested in Onshape. The current dialog
+(Original faces / With wall thickness) has not yet been compiled in Onshape.
