@@ -28,7 +28,7 @@ export enum SurfaceShellLocation
     OPPOSITE
 }
 
-export const SURFACE_SHELL_WALL_BOUNDS = { (inch) : [0, 0.08, 400], (millimeter) : [0, 2, 10000] } as LengthBoundSpec;
+export const SURFACE_SHELL_WALL_BOUNDS = { (inch) : [0, 0.08, 400], (millimeter) : 2 } as LengthBoundSpec;
 
 annotation { "Feature Type Name" : "Surface shell",
         "Feature Type Description" : "Shell a part into a zero-thickness surface at the original faces, the mid-wall, or the opposite wall face, ready to thicken." }
@@ -112,17 +112,10 @@ export const surfaceShell = defineFeature(function(context is Context, id is Id,
 
         if (needsOffset)
         {
-            try
-            {
-                opOffsetFace(context, id + "offset", {
-                            "moveFaces" : keepFaces,
-                            "offsetDistance" : offsetDistance
-                        });
-            }
-            catch (error)
-            {
-                throw regenError("Could not offset the part faces. The wall may be thicker than a fillet radius or a feature of the part.", ["wallThickness"]);
-            }
+            opOffsetFace(context, id + "offset", {
+                        "moveFaces" : keepFaces,
+                        "offsetDistance" : offsetDistance
+                    });
         }
 
         opExtractSurface(context, id + "surface", { "faces" : keepFaces });
